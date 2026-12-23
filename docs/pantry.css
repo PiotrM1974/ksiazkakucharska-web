@@ -1,0 +1,21 @@
+.utility-view .utility-row { min-height:58px; padding-block:6px; gap:10px }
+.utility-row button { min-width:48px; min-height:48px; border-radius:14px; color:var(--muted) }
+.utility-row button:hover { color:var(--red); background:#fff3ec }
+.utility-row .stock-edit { width:auto; padding-inline:10px; font-size:16px; font-weight:600; color:var(--pine) }
+.utility-row .stock-edit:hover { color:var(--pine); background:var(--mint) }
+.utility-row label { cursor:pointer; padding-block:12px; min-height:48px }
+.utility-row small { display:block; font-size:14px; color:var(--muted) }
+.utility-row .stock-check { font-weight:600; color:#875211 }
+.utility-view .shopping-plan { background:var(--paper); padding:0 16px; border-radius:16px }
+.shopping-plan summary { font-weight:600; cursor:pointer; color:var(--pine); padding:14px 0 }
+.shopping-plan .utility-row:last-child { border-bottom:0 }
+.utility-view .shopping-actions { margin-top:14px }
+.utility-view .shopping-actions button { min-height:48px }
+.utility-view .match-list { scroll-margin-top:90px }
+.utility-view .match-more { display:block; margin:14px auto; min-height:48px }
+@media(max-width:500px){
+  .utility-view .shopping-actions { gap:4px }
+  .utility-view .shopping-actions button { width:100% }
+  .utility-view .utility-row { gap:6px }
+  .utility-row .stock-edit { padding-inline:4px }
+}

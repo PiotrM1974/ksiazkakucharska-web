@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#104b40">
+  <meta name="description" content="Książka Kucharska z przepisami krok po kroku, filtrami, spiżarnią i listą zakupów. Wybierz składniki i znajdź pomysł na posiłek.">
+  <title>Książka Kucharska</title>
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'; connect-src 'self'">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="pantry.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="masthead">
+      <div class="topbar">
+        <a class="brand" href="#" data-view="recipes"><span data-icon="Pot"></span>Książka Kucharska</a>
+        <nav class="main-nav" aria-label="Nawigacja">
+          <button class="nav-item active" data-view="recipes"><span data-icon="Book"></span>Przepisy</button>
+          <button class="nav-item" data-view="favorites"><span data-icon="Heart"></span>Ulubione <small id="favorite-count"></small></button>
+          <button class="nav-item" data-view="pantry"><span data-icon="Jar"></span>Spiżarnia</button>
+          <button class="nav-item" data-view="shopping"><span data-icon="Cart"></span>Zakupy <small id="shopping-count"></small></button>
+        </nav>
+        <button class="quick-search" aria-label="Szukaj w katalogu" id="browse-button" data-icon="Search"></button>
+      </div>
+    </header>
+    <main class="main-area">
+      <section id="intro" class="intro" aria-label="Polecane przepisy">
+        <div id="feature" aria-live="polite"></div>
+        <div class="feature-controls">
+          <span id="feature-dots" aria-hidden="true"></span>
+          <button data-icon="Back" aria-label="Poprzedni przepis" data-slide="-1"></button>
+          <button data-icon="Next" aria-label="Następny przepis" data-slide="1"></button>
+        </div>
+      </section>
+      <section class="workspace" id="workspace">
+        <div class="section-heading" id="section-heading">
+          <h2 id="view-title">Co dziś gotujemy?</h2>
+          <div class="tools" id="recipe-tools">
+            <label class="search-box"><span data-icon="Search"></span><input id="search" type="search" placeholder="Danie lub składnik" aria-label="Szukaj dania lub składnika"></label>
+            <button type="button" class="filter-toggle" aria-expanded="false" aria-controls="filters" id="filter-toggle"><span data-icon="Filter"></span>Filtry</button>
+          </div>
+        </div>
+        <div id="shortcuts">
+          <button class="secondary-button" id="photo-open"><span data-icon="Camera"></span>Zdjęcie i składniki</button>
+          <button class="secondary-button" data-view="pantry"><span data-icon="Jar"></span>Dopasuj ze spiżarni</button>
+        </div>
+        <div id="filters" class="toolbar hidden">
+          <label class="select-wrap"><span>Kuchnia</span><select id="cuisine-filter" aria-label="Filtruj według kuchni"><option value="">Wszystkie</option></select></label>
+          <label class="select-wrap"><span>Rodzaj</span><select id="category-filter" aria-label="Filtruj według rodzaju"><option value="">Wszystkie</option></select></label>
+          <label class="select-wrap"><span>Urządzenie</span><select id="device-filter" aria-label="Filtruj według urządzenia"><option value="">Wszystkie</option></select></label>
+          <label class="select-wrap time-select"><span>Maks. czas</span><select id="time-filter" aria-label="Maksymalny czas"><option value="">Dowolny</option><option value="15">Do 15 min</option><option value="30">Do 30 min</option><option value="45">Do 45 min</option><option value="60">Do godziny</option></select></label>
+          <label class="select-wrap"><span>Białko w porcji</span>
+            <select id="protein-filter" aria-describedby="protein-help">
+              <option value="">Dowolne</option><option value="high">Wysokobiałkowe</option>
+              <option value="source">Źródło białka</option><option value="grams25">Min. 25 g białka</option>
+            </select>
+          </label>
+          <label class="select-wrap"><span>Kalorie na porcję</span>
+            <select id="energy-filter">
+              <option value="">Dowolne</option><option value="light">Do 400 kcal</option>
+              <option value="medium">401–600 kcal</option><option value="large">Ponad 600 kcal</option>
+            </select>
+          </label>
+          <label class="select-wrap"><span>Cel dzienny · 3 posiłki</span>
+            <select id="daily-filter" aria-describedby="daily-help">
+              <option value="">Dowolny</option>
+              <option value="1800">1800 kcal dziennie</option><option value="2000">2000 kcal dziennie</option>
+              <option value="2200">2200 kcal dziennie</option><option value="2400">2400 kcal dziennie</option>
+            </select>
+          </label>
+          <small id="daily-help" aria-live="polite">Każdy posiłek ma do jednej trzeciej dziennego limitu.</small>
+          <small id="protein-help">W daniach wysokobiałkowych co najmniej 20% energii pochodzi z białka. Dla „Źródła białka” próg wynosi 12%. Szacunki obejmują rozpoznane składniki.</small>
+          <button class="primary-button" id="show-results">Pokaż wyniki</button>
+        </div>
+
+        <div id="category-tabs" class="category-tabs" aria-label="Rodzaj dania"></div>
+        <div class="content-grid" id="recipe-content">
+          <section class="recipe-column" aria-label="Wyniki wyszukiwania">
+            <div class="results-line"><span id="result-count" aria-live="polite">Ładowanie przepisów…</span><button class="clear-filters" id="clear-filters">Wyczyść filtry</button></div>
+            <div class="recipe-list" id="recipe-list"></div>
+          </section>
+          <aside class="detail-panel" id="detail-panel" aria-label="Szczegóły przepisu">
+            <div class="detail-loading">Ładowanie szczegółów przepisu…</div>
+          </aside>
+        </div>
+
+        <section class="utility-view hidden" id="utility-view"></section>
+      </section>
+      <footer class="page-footer"><span>Szacunek kalorii jest orientacyjny i zależy od produktów oraz ich masy.</span><span>Ulubione, zakupy i spiżarnia są zapisane w tej przeglądarce.</span></footer>
+    </main>
+  </div>
+  <div class="modal hidden" id="cook-modal" role="dialog" aria-modal="true" aria-labelledby="cook-title">
+    <div class="cook-card">
+      <div class="cook-heading">
+        <button id="close-cook" aria-label="Wyjdź z gotowania" data-icon="Close"></button>
+        <div class="cook-name"><h2 id="cook-title"></h2><p id="cook-reference"></p></div>
+        <button id="cook-amounts" aria-pressed="false"></button>
+        <div class="cook-count">
+          <p id="cook-step-count"></p>
+          <div class="cook-progress"><span id="cook-progress"></span></div>
+        </div>
+      </div>
+      <div class="cook-body">
+        <p class="cook-instruction" id="cook-instruction" aria-live="polite"></p>
+        <div class="cook-visual" id="cook-visual">
+          <button id="prev-photo" aria-label="Poprzednie zdjęcia" data-icon="Back"></button>
+          <div id="cook-visual-gallery"></div>
+          <button id="next-photo" aria-label="Kolejne zdjęcia" data-icon="Next"></button>
+          <span id="photo-position" aria-live="polite"></span>
+        </div>
+      </div>
+      <div class="cook-controls">
+        <button class="secondary-button" id="prev-step">Wstecz</button>
+        <div class="cook-timer" id="cook-timer">
+          <span id="timer-display" role="timer"></span>
+          <button class="secondary-button" id="timer-button">Uruchom minutnik</button>
+          <button class="secondary-button" id="timer-stop" hidden aria-label="Zatrzymaj minutnik">×</button>
+        </div>
+        <button class="primary-button" id="next-step">Dalej</button>
+      </div>
+    </div>
+  </div>
+  <dialog id="timer-setup" aria-labelledby="timer-title">
+    <h3 id="timer-title">Ustaw minutnik</h3>
+    <form id="timer-form">
+      <section id="timer-fields">
+      <div id="timer-stages"></div>
+      <div id="timer-presets"></div>
+      <label id="timer-length"><span>Minuty</span> <input id="timer-minutes" type="number" min="1" max="1440" step="1" required></label>
+      <label id="timer-half"><input type="checkbox" id="half-check"> <span></span></label>
+      </section>
+      <div class="timer-actions"><button type="button" class="secondary-button" id="timer-cancel">Anuluj</button>
+      <button class="primary-button">Uruchom</button></div>
+    </form>
+  </dialog>
+  <dialog id="timer-reminder" aria-labelledby="reminder-title">
+    <h3 id="reminder-title"></h3><p>Minęła połowa czasu. Minutnik nadal odlicza.</p>
+    <form method="dialog"><button class="primary-button">Rozumiem</button></form>
+  </dialog>
+  <dialog id="timer-confirm" aria-labelledby="timer-question">
+    <h3 id="timer-question"></h3>
+    <form method="dialog"><button class="secondary-button" value="cancel" autofocus>Anuluj</button>
+    <button class="primary-button" value="stop">Zatrzymaj</button></form>
+  </dialog>
+  <dialog id="timer-finished" aria-labelledby="timer-alert">
+    <h3 id="timer-alert"></h3><p>Sprawdź potrawę.</p><button class="secondary-button" id="timer-again" type="button">Powtórz</button>
+    <form method="dialog"><button class="primary-button">Rozumiem</button></form>
+  </dialog>
+  <dialog id="photo-idea" aria-labelledby="photo-title">
+    <button class="modal-close" aria-label="Zamknij pomysły" id="photo-close">×</button>
+    <h3 id="photo-title">Zdjęcie i składniki</h3>
+    <p>Pokaż tylko jedzenie, bez osób i prywatnych informacji.</p>
+    <div class="photo-buttons">
+      <button class="primary-button" id="use-camera"><span data-icon="Camera"></span>Zrób zdjęcie</button>
+      <button class="secondary-button" id="choose-photo">Wybierz z galerii</button>
+    </div>
+    <input type="file" id="photo-file" hidden accept="image/*">
+    <input type="file" id="camera-file" hidden accept="image/*" capture="environment">
+    <video id="photo-video" muted playsinline hidden></video>
+    <button class="primary-button" id="capture-photo" hidden>Zrób zdjęcie teraz</button>
+    <img alt="Zdjęcie do sprawdzenia" id="photo-preview" hidden>
+    <p id="photo-status" role="status"></p>
+    <form id="photo-search">
+      <label for="photo-words">Wpisz lub popraw nazwę dania albo składniki</label>
+      <input id="photo-words" placeholder="Np. jajka, ziemniaki, cebula" maxlength="400" required>
+      <button class="primary-button">Znajdź w książce</button>
+    </form>
+    <div id="photo-results" aria-live="polite"></div>
+  </dialog>
+  <script src="data/recipes.js" defer></script>
+  <script src="data/staged-recipes.js" defer></script>
+  <script src="data/step-photo-assignments.js" defer></script>
+  <dialog id="clear-shopping" aria-labelledby="clear-title">
+    <h3 id="clear-title">Wyczyścić całą listę zakupów?</h3>
+    <p>Usuniesz wszystkie pozycje, także kupione i dopisane ręcznie. Przepisy i spiżarnia pozostaną bez zmian.</p>
+    <form method="dialog"><button class="secondary-button" value="cancel" autofocus>Anuluj</button><button class="primary-button" value="clear">Wyczyść listę</button></form>
+  </dialog>
+  <script src="data/nutrition.js" defer></script>
+  <script src="pantry.js" defer></script>
+  <script src="data/portion-rules.js" defer></script>
+  <script src="portions.js" defer></script>
+  <script src="clock.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="photo.js" defer></script>
+  <script src="offline.js" defer></script>
+</body>
+</html>
